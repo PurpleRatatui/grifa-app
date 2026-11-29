@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GrifA+ · painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f0; --card:#fffefb; --ink:#17161a; --muted:#6d6674; --line:#e6dfd4; --soft:#efe8de;
+  --accent:#e5372b; --ok:#2a9364; --mid:#b07d10; --bad:#cf4040; --mark:#fff35c;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --sans:"Manrope",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17151b; --card:#211e26; --ink:#f2ede6; --muted:#a59eac; --line:#35303c; --soft:#2a2630;
+  --accent:#ff6a5c; --ok:#4cc58d; --mid:#f0b93e; --bad:#ff6b6b;
+}}
+:root[data-theme="dark"]{
+  --bg:#17151b; --card:#211e26; --ink:#f2ede6; --muted:#a59eac; --line:#35303c; --soft:#2a2630;
+  --accent:#ff6a5c; --ok:#4cc58d; --mid:#f0b93e; --bad:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.04em}
+.logo-a{display:inline-block;transform:rotate(-4deg);margin-left:.06em;color:#17161a;padding:0 .12em;border-radius:.18em .45em .3em .5em;background:linear-gradient(transparent 22%,var(--mark) 22% 92%,transparent 92%)}
+.brand small{font-family:var(--sans);font-weight:600;font-size:14px;color:var(--muted);letter-spacing:0;margin-left:6px}
+.sp{flex:1}
+select,.btn,input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+.btn{cursor:pointer;font-weight:700}
+h2{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em;margin:30px 0 10px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.pill.ok i{background:var(--ok)} .pill.bad i{background:var(--bad)} .pill.mid i{background:var(--mid)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile .v{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.tile .l{font-size:13px;color:var(--muted);font-weight:600}
+.tile .s{font-size:12px;color:var(--muted)}
+/* minutes per day */
+.chart{position:relative;display:flex;align-items:flex-end;gap:2px;height:170px;padding-top:18px;border-bottom:1px solid var(--line)}
+.chart .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;cursor:default}
+.chart .d b{display:block;width:min(70%,26px);background:var(--accent);border-radius:4px 4px 0 0;min-height:0}
+.chart .d.exam::before{content:"";position:absolute;inset:0;background:var(--soft);border-radius:6px;z-index:-1}
+.chart .d .n{font-size:11px;color:var(--muted);margin-bottom:2px}
+.chart .d .dot{width:8px;height:8px;border-radius:50%;border:2px solid var(--accent);margin-bottom:2px}
+.axis{display:flex;gap:2px;margin-top:4px}
+.axis span{flex:1;text-align:center;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.axis span.exam{color:var(--ink);font-weight:700}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;border-radius:8px;padding:6px 9px;z-index:9;display:none;max-width:240px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.warn td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.scroll{overflow-x:auto}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed time{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:92px;font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--soft);white-space:nowrap}
+.tag.bad{background:var(--bad);color:#fff}
+.login{max-width:360px;margin:12vh auto;text-align:center}
+.login input{width:100%;margin:14px 0 8px;padding:12px}
+.err{color:var(--bad);min-height:1.5em;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.chart .d .n{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="tip" id="tip"></div>
+<script src="config.js?v=1795961228"></script>
+<script>
+/* Ana's admin page: how the app is behaving (errors) and what Julia is using.
+   Usage comes from the Google Apps Script in config.js, with the ADMIN_KEY from its Script properties
+   (remembered in this browser only); subject and chapter names come from data/catalog.json. */
+const $app = document.getElementById('app'), $tip = document.getElementById('tip');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get: () => { try { return localStorage.getItem('grifa_admin') || ''; } catch { return ''; } },
+  set: v => { try { v ? localStorage.setItem('grifa_admin', v) : localStorage.removeItem('grifa_admin'); } catch {} } };
+let KEY = store.get(), D = null, who = '', days = 14;
+try { ({ who = '', days = 14 } = JSON.parse(localStorage.getItem('grifa_admin_view') || '{}')); } catch {}
+
+const TZ = 'America/Sao_Paulo';
+const dayOf = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: TZ });
+const hm = t => new Date(t).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const dm = d => { const [, m, dd] = d.split('-'); return `${+dd}/${+m}`; };
+const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const mins = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${String(n % 60).padStart(2, '0')}`;
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 2 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
+const ERR = new Set(['server_error', 'tutor_error', 'waitlist_error', 'client_error']);
+
+async function load() {
+  if (!window.GRIFA_SCRIPT) throw new Error('O painel ainda não está ligado: falta o endereço do script em config.js.');
+  /* POST with text/plain: no CORS preflight, and the key stays out of the URL */
+  const [r, c] = await Promise.all([
+    fetch(GRIFA_SCRIPT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind: 'admin', key: KEY, days }) }),
+    fetch('data/catalog.json', { cache: 'no-cache' })]);
+  if (!r.ok || !c.ok) throw new Error('Não consegui carregar (' + (r.ok ? c.status : r.status) + ').');
+  const d = await r.json();
+  if (d.error === 'key') { store.set(''); KEY = ''; throw new Error('Senha errada.'); }
+  if (d.error === 'not_configured') throw new Error('O painel ainda não está ligado: falta o ADMIN_KEY nas propriedades do script.');
+  if (d.error === 'locked') throw new Error('Muitas tentativas erradas. Tente de novo em 6 horas.');
+  if (!d.ok) throw new Error('Não consegui carregar.');
+  D = { ...d, catalog: await c.json() };
+  if (!who || !(who in D.people)) who = Object.keys(D.people).find(k => D.people[k] === 'Julia') || Object.keys(D.people)[0] || '';
+}
+
+function viewLogin(err = '') {
+  $app.innerHTML = `<form class="login" id="f">
+    <div class="brand" style="font-size:40px">Grif<b class="logo-a">A+</b></div>
+    <p class="muted">Painel da Ana. Digite a senha de administradora.</p>
+    <input id="k" type="password" autocomplete="current-password" aria-label="Senha">
+    <div class="err">${esc(err)}</div>
+    <button class="btn" style="width:100%">Entrar</button></form>`;
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault(); KEY = document.getElementById('k').value.trim(); if (!KEY) return;
+    try { await load(); store.set(KEY); draw(); } catch (x) { viewLogin(x.message); }
+  };
+}
+
+function draw() {
+  const ev = D.events, mine = ev.filter(e => e.who === who), cat = D.catalog;
+  const today = dayOf(Date.now());
+  const range = Array.from({ length: days }, (_, i) => dayOf(Date.now() - (days - 1 - i) * 864e5));
+  const exams = new Set(Object.values(cat).map(s => s.exam));
+  const perDay = Object.fromEntries(range.map(d => [d, 0]));
+  mine.filter(e => e.kind === 'ping').forEach(e => { const d = dayOf(e.at); if (d in perDay) perDay[d]++; });
+  const total = Object.values(perDay).reduce((a, b) => a + b, 0);
+  const active = Object.values(perDay).filter(n => n > 0).length;
+  const flash = mine.filter(e => e.kind === 'flash'), fGot = flash.reduce((a, e) => a + (e.data?.got || 0), 0), fTot = flash.reduce((a, e) => a + (e.data?.total || 0), 0);
+  const open = mine.filter(e => e.kind === 'open'), oCit = open.reduce((a, e) => a + (e.data?.cited || 0), 0), oOf = open.reduce((a, e) => a + (e.data?.of || 0), 0);
+  const last = mine.filter(e => e.kind !== 'client_error').at(-1);
+  const errs = ev.filter(e => ERR.has(e.kind)), errs24 = errs.filter(e => Date.now() - new Date(e.at) < 864e5).length;
+  const max = Math.max(30, ...Object.values(perDay));
+  /* the latest summary of the progress saved in her browser: one per subject plus one with the days */
+  const snaps = mine.filter(e => e.kind === 'snapshot'), saved = {};
+  snaps.filter(e => e.subj).forEach(e => saved[e.subj] = e);
+  const sDays = snaps.filter(e => !e.subj).at(-1);
+  const touched = sDays?.data?.days || {}, planDays = sDays?.data?.plan || {};
+
+  /* per subject, ordered by exam date */
+  const rows = Object.entries(cat).sort((a, b) => a[1].exam.localeCompare(b[1].exam)).map(([id, s]) => {
+    const e = mine.filter(x => x.subj === id), fl = e.filter(x => x.kind === 'flash'), qz = e.filter(x => x.kind === 'quiz');
+    const until = Math.round((new Date(s.exam + 'T12:00') - new Date(today + 'T12:00')) / 864e5);
+    return { id, s, until, min: e.filter(x => x.kind === 'ping').length,
+      chaps: new Set(e.filter(x => x.chap).map(x => x.chap)).size, nch: Object.keys(s.chapters).length,
+      fl: fl.length, flp: pct(fl.reduce((a, x) => a + x.data.got, 0), fl.reduce((a, x) => a + x.data.total, 0)),
+      op: e.filter(x => x.kind === 'open').length, ord: e.filter(x => x.kind === 'order').length,
+      qz: qz.length, qzp: pct(qz.reduce((a, x) => a + x.data.got, 0), qz.reduce((a, x) => a + x.data.total, 0)),
+      last: e.filter(x => x.kind !== 'ping').at(-1)?.at };
+  });
+
+
+  /* accumulated progress per subject, from the latest saved summary */
+  const acc = Object.entries(cat).sort((a, b) => a[1].exam.localeCompare(b[1].exam)).map(([id, s]) => {
+    const ch = saved[id]?.data?.ch || {}, size = Object.values(s.size || {}), add = (o, k) => Object.values(o).reduce((a, v) => a + (v[k] || 0), 0);
+    return { s, has: !!saved[id], cok: add(ch, 'cok'), c: add(ch, 'c'), cAll: size.reduce((a, v) => a + v.c, 0), o: add(ch, 'o'), oAll: size.reduce((a, v) => a + v.o, 0),
+      pts: add(ch, 'pts'), of: add(ch, 'of'), t: add(ch, 't'), tAll: size.reduce((a, v) => a + v.t, 0), qok: add(ch, 'qok'), q: add(ch, 'q'), qAll: size.reduce((a, v) => a + v.q, 0),
+      last: Object.values(ch).map(v => v.last).filter(Boolean).sort().at(-1) };
+  });
+  const name = (sid, cid) => { const s = cat[sid]; if (!s) return ''; return `${s.icon} ${esc(s.name)}${cid && s.chapters[cid] ? ' · ' + esc(s.chapters[cid]) : ''}`; };
+  const PAGES = { home: 'o início', chapter: 'o capítulo', subject: 'a matéria', flash: 'flashcards', open: 'resposta escrita', order: 'linha do tempo', quiz: 'exercícios', tutor: 'o tutor', sim: 'a simulação', review: 'comentário do tutor', revisar: 'revisar errados', imprimir: 'impressão' };
+  const say = e => {
+    const d = e.data || {}, w = name(e.subj, e.chap);
+    switch (e.kind) {
+      case 'session': return 'Abriu o app';
+      case 'login': return 'Entrou com o código';
+      case 'view': return `Abriu ${PAGES[d.page] || esc(d.page)}${w ? ' · ' + w : ''}`;
+      case 'flash': return `${d.review ? 'Revisou errados' : 'Flashcards'} ${w}: <b>${d.got}/${d.total}</b> de primeira`;
+      case 'open': return `Resposta escrita ${w}: citou <b>${d.cited}/${d.of}</b> pontos, ${d.words} palavras`;
+      case 'order': return `Linha do tempo ${w}: ${d.ok ? '<b>acertou</b>' : 'errou a ordem'}`;
+      case 'quiz': return d.sim ? `📝 Simulado: <b>${d.got}/${d.total}</b> em ${d.min} min` : `Exercícios ${w}: <b>${d.got}/${d.total}</b>`;
+      case 'plan': return `${d.on ? 'Marcou' : 'Desmarcou'} o item ${d.i + 1} do cronograma de hoje`;
+      case 'tutor': return `Tutor (${{ chat: 'dúvida', review: 'comentário', sim: 'simulação' }[d.mode] || d.mode}) ${w}${d.end ? ' · encerrou' : ''}${d.refusal ? ' · <span class="tag bad">recusou</span>' : ''}`;
+      default: return esc(e.kind);
+    }
+  };
+  /* consecutive views of the same screen collapse into one line */
+  const feed = mine.filter(e => !['ping', 'client_error', 'snapshot'].includes(e.kind))
+    .filter((e, i, a) => !(e.kind === 'view' && a[i + 1]?.kind === 'view' && a[i + 1].subj === e.subj && a[i + 1].chap === e.chap))
+    .slice(-80).reverse();
+  const people = Object.entries(D.people);
+
+  $app.innerHTML = `
+  <header>
+    <div class="brand">Grif<b class="logo-a">A+</b><small>painel</small></div>
+    <span class="sp"></span>
+    <select id="who" aria-label="Pessoa">${people.map(([k, v]) => `<option value="${k}" ${k === who ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+    <select id="days" aria-label="Período">${[7, 14, 30].map(n => `<option value="${n}" ${n === days ? 'selected' : ''}>${n} dias</option>`).join('')}</select>
+    <button class="btn" id="re">Atualizar</button>
+    <button class="btn" id="out">Sair</button>
+  </header>
+
+  <div class="pills">
+    <span class="pill ok"><i></i>Planilha conectada · ${D.health.rows} registros</span>
+    <span class="pill ${errs24 ? 'bad' : 'ok'}"><i></i>${errs24} erro${errs24 === 1 ? '' : 's'} nas últimas 24 h</span>
+    ${D.waitlist != null ? `<span class="pill"><i></i>Lista de espera: ${D.waitlist}</span>` : ''}
+  </div>
+
+  <h2>${esc(D.people[who] || '')}, últimos ${days} dias</h2>
+  <div class="tiles">
+    <div class="card tile"><div class="l">Tempo ativo</div><div class="v">${mins(total)}</div><div class="s">minutos com o app aberto e em uso</div></div>
+    <div class="card tile"><div class="l">Dias que estudou</div><div class="v">${active}<span class="muted" style="font-size:18px">/${days}</span></div><div class="s">${last ? 'último uso ' + ago(last.at) : 'ainda não usou'}</div></div>
+    <div class="card tile"><div class="l">Flashcards</div><div class="v">${pct(fGot, fTot)}</div><div class="s">de acerto de primeira, ${flash.length} rodada${flash.length === 1 ? '' : 's'}</div></div>
+    <div class="card tile"><div class="l">Respostas escritas</div><div class="v">${open.length}</div><div class="s">${oOf ? `citou ${pct(oCit, oOf)} dos pontos` : 'nenhuma salva'}</div></div>
+  </div>
+
+  <h2>Minutos por dia</h2>
+  <div class="card">
+    <div class="chart" id="chart">${range.map(d => `<div class="d ${exams.has(d) ? 'exam' : ''}" data-d="${d}"><span class="n">${perDay[d] || ''}</span>${!perDay[d] && (touched[d] || planDays[d]) ? '<i class="dot"></i>' : ''}<b style="height:${perDay[d] / max * 100}%"></b></div>`).join('')}</div>
+    <div class="axis">${range.map(d => `<span class="${exams.has(d) ? 'exam' : ''}">${days > 14 ? (+d.slice(8)) : WD[new Date(d + 'T12:00').getDay()] + ' ' + dm(d)}</span>`).join('')}</div>
+    <p class="small muted" style="margin:10px 0 0">Fundo cinza: dia de prova. Bolinha: dia em que ela estudou antes de o painel existir (sem os minutos). Conta 1 minuto para cada minuto com a tela aberta e ela mexendo (clique, tecla ou rolagem).</p>
+    <details style="margin-top:8px"><summary class="small muted">Ver como tabela</summary>
+      <table style="margin-top:6px"><tr><th>Dia</th><th class="n">Minutos</th></tr>${range.map(d => `<tr><td>${WD[new Date(d + 'T12:00').getDay()]} ${dm(d)}${exams.has(d) ? ' · prova' : ''}</td><td class="n">${perDay[d]}</td></tr>`).join('')}</table></details>
+  </div>
+
+  <h2>Por matéria</h2>
+  <div class="card scroll"><table>
+    <tr><th>Matéria</th><th>Prova</th><th class="n">Tempo</th><th class="n">Capítulos</th><th class="n">Flashcards</th><th class="n">Escritas</th><th class="n">Linha do tempo</th><th class="n">Exercícios</th><th>Última vez</th></tr>
+    ${rows.map(r => `<tr class="${r.until >= 0 && r.until <= 3 && r.min < 15 ? 'warn' : ''}">
+      <td>${r.s.icon} ${esc(r.s.name)}</td>
+      <td>${dm(r.s.exam)} <span class="muted small">${r.until < 0 ? 'feita' : r.until === 0 ? 'hoje' : r.until === 1 ? 'amanhã' : `em ${r.until} d`}</span></td>
+      <td class="n">${r.min ? mins(r.min) : '–'}</td><td class="n">${r.chaps}/${r.nch}</td>
+      <td class="n">${r.fl ? `${r.fl} · ${r.flp}` : '–'}</td><td class="n">${r.op || '–'}</td><td class="n">${r.ord || '–'}</td>
+      <td class="n">${r.qz ? `${r.qz} · ${r.qzp}` : '–'}</td>
+      <td class="small muted">${r.last ? ago(r.last) : 'nunca'}</td></tr>`).join('')}
+  </table>
+  <p class="small muted" style="margin:10px 0 0">Linha com marca vermelha: prova em até 3 dias e menos de 15 minutos de estudo. Flashcards e exercícios: rodadas · acerto de primeira.</p></div>
+
+  <h2>Progresso salvo no computador dela</h2>
+  <div class="card scroll">${sDays ? `<table>
+    <tr><th>Matéria</th><th class="n">Flashcards certos</th><th class="n">Escritas salvas</th><th class="n">Linha do tempo</th><th class="n">Exercícios certos</th><th>Último registro</th></tr>
+    ${acc.map(r => `<tr><td>${r.s.icon} ${esc(r.s.name)}</td>
+      <td class="n">${r.cAll ? `${r.cok}/${r.cAll}` : '–'}${r.c > r.cok ? ` <span class="muted small">(${r.c} vistos)</span>` : ''}</td>
+      <td class="n">${r.oAll ? `${r.o}/${r.oAll}` : '–'}${r.of ? ` <span class="muted small">· ${pct(r.pts, r.of)} dos pontos</span>` : ''}</td>
+      <td class="n">${r.tAll ? `${r.t}/${r.tAll}` : '–'}</td>
+      <td class="n">${r.qAll ? `${r.qok}/${r.qAll}` : '–'}</td>
+      <td class="small muted">${r.last ? dm(r.last) : 'nada ainda'}</td></tr>`).join('')}
+  </table>
+  <p class="small muted" style="margin:10px 0 0">Inclui o que ela fez antes de o painel existir. Vem de um resumo que o app manda uma vez por dia, quando ela abre; o último chegou ${ago(sDays.at)}. ${sDays.data.pts != null ? `Pontos no app: ${sDays.data.pts}.` : ''}</p>`
+    : '<p class="muted" style="margin:0">Ainda não chegou. O resumo vem na próxima vez que ela abrir o app.</p>'}</div>
+
+  <div class="grid2">
+    <div><h2>O que ela fez</h2>
+      <div class="card">${feed.length ? `<ul class="feed">${feed.map(e => `<li><time>${hm(e.at)}</time><span>${say(e)}</span></li>`).join('')}</ul>` : '<p class="muted">Nada no período.</p>'}</div></div>
+    <div><h2>Erros</h2>
+      <div class="card">${errs.length ? `<ul class="feed">${errs.slice(-60).reverse().map(e => `<li><time>${hm(e.at)}</time><span><span class="tag ${e.kind === 'client_error' ? '' : 'bad'}">${esc({ server_error: 'servidor', tutor_error: 'tutor', waitlist_error: 'lista de espera', client_error: 'navegador' }[e.kind])}</span>
+        ${esc(e.data?.msg)} <span class="muted small">${esc([e.data?.path, e.data?.src, e.data?.at, e.data?.status && 'HTTP ' + e.data.status, e.data?.where, e.who && D.people[e.who]].filter(Boolean).join(' · '))}</span></span></li>`).join('')}</ul>` : '<p class="muted">Nenhum erro no período.</p>'}</div></div>
+  </div>
+  <p class="small muted" style="margin-top:24px">Atualizado ${hm(D.health.now)}. O app guarda só o que ela abriu, os acertos e os minutos; as respostas escritas ficam só no computador dela.</p>`;
+
+  const keep = () => { try { localStorage.setItem('grifa_admin_view', JSON.stringify({ who, days })); } catch {} };
+  document.getElementById('who').onchange = e => { who = e.target.value; keep(); draw(); };
+  document.getElementById('days').onchange = async e => { days = +e.target.value; keep(); await refresh(); };
+  document.getElementById('re').onclick = () => refresh();
+  document.getElementById('out').onclick = () => { store.set(''); KEY = ''; viewLogin(); };
+  document.querySelectorAll('#chart .d').forEach(el => {
+    el.onmousemove = ev => { const d = el.dataset.d; $tip.innerHTML = `<b>${WD[new Date(d + 'T12:00').getDay()]} ${dm(d)}</b>${exams.has(d) ? ' · prova' : ''}<br>${mins(perDay[d])}${touched[d] ? `<br>${touched[d]} itens com a última resposta neste dia` : ''}${planDays[d] ? `<br>${planDays[d]} itens do cronograma marcados` : ''}`;
+      $tip.style.display = 'block'; $tip.style.left = Math.min(ev.clientX + 12, innerWidth - 160) + 'px'; $tip.style.top = ev.clientY - 44 + 'px'; };
+    el.onmouseleave = () => $tip.style.display = 'none';
+  });
+}
+
+async function refresh(quiet) {
+  try { await load(); draw(); } catch (x) { if (!KEY) viewLogin(x.message); else if (!quiet) alert(x.message); }
+}
+/* refresh every minute while the tab is open and visible */
+setInterval(() => { if (KEY && D && document.visibilityState === 'visible') refresh(true); }, 6e4);
+KEY ? refresh() : viewLogin();
+</script>
+</body>
+</html>
